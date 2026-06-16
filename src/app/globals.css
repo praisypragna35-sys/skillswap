@@ -1,0 +1,388 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: 270 30% 3%;
+    --foreground: 195 25% 90%;
+    --card: 270 25% 6%;
+    --card-foreground: 195 25% 90%;
+    --popover: 270 25% 6%;
+    --popover-foreground: 195 25% 90%;
+    --primary: 270 65% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 185 75% 42%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 270 18% 10%;
+    --muted-foreground: 270 15% 50%;
+    --accent: 200 80% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 270 18% 14%;
+    --input: 270 18% 14%;
+    --ring: 270 65% 45%;
+    --radius: 0.75rem;
+
+    --success: 170 70% 38%;
+    --warning: 40 85% 50%;
+
+    --cursor-color: 270 65% 45%;
+    --cursor-glow: 185 75% 42%;
+  }
+
+  .dark {
+    --background: 270 30% 3%;
+    --foreground: 195 25% 90%;
+    --card: 270 25% 6%;
+    --card-foreground: 195 25% 90%;
+    --popover: 270 25% 6%;
+    --popover-foreground: 195 25% 90%;
+    --primary: 270 65% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 185 75% 42%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 270 18% 10%;
+    --muted-foreground: 270 15% 50%;
+    --accent: 200 80% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 270 18% 14%;
+    --input: 270 18% 14%;
+    --ring: 270 65% 45%;
+    --radius: 0.75rem;
+
+    --success: 170 70% 38%;
+    --warning: 40 85% 50%;
+
+    --cursor-color: 270 65% 45%;
+    --cursor-glow: 185 75% 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-[hsl(var(--border))];
+  }
+  body {
+    @apply text-[hsl(var(--foreground))] bg-[#0a0812];
+    font-feature-settings: "rlig" 1, "calt" 1;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 0% 0%, hsl(270,65%,45%)/0.06 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, hsl(185,75%,42%)/0.05 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, hsl(200,80%,55%)/0.03 0%, transparent 50%);
+  }
+}
+
+@layer utilities {
+  .gradient-text {
+    @apply bg-gradient-to-r from-[hsl(270,65%,50%)] via-[hsl(185,75%,45%)] to-[hsl(200,80%,55%)] bg-clip-text text-transparent;
+  }
+  .gradient-bg {
+    @apply bg-gradient-to-r from-[hsl(270,65%,45%)] via-[hsl(185,75%,42%)] to-[hsl(200,80%,55%)];
+  }
+  .gradient-subtle {
+    background: linear-gradient(135deg,
+      hsl(270, 30%, 3%) 0%,
+      hsl(270, 25%, 6%) 50%,
+      hsl(270, 20%, 8%) 100%
+    );
+  }
+  .glass {
+    background: linear-gradient(135deg, hsl(270,25%,8%)/0.8, hsl(270,20%,12%)/0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid hsl(270,18%,14%)/0.5;
+  }
+  .glass-hover {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .glass-hover:hover {
+    border-color: hsl(270,65%,45%)/0.3;
+    box-shadow: 0 0 30px hsl(270,65%,45%)/0.08;
+  }
+  .card-shadow {
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2), 0 0 40px hsl(270,65%,45%)/0.03;
+  }
+}
+
+html {
+  cursor: auto;
+  scroll-behavior: smooth;
+}
+
+html a, html button, html [role="button"], html input, html textarea, html select, html label {
+  cursor: pointer;
+}
+
+.cursor-follower {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  background: radial-gradient(circle, hsl(var(--cursor-color) / 0.2) 0%, hsl(var(--cursor-glow) / 0.1) 50%, transparent 70%);
+  transform: translate(-50%, -50%);
+  transition: width 0.3s ease, height 0.3s ease, background 0.3s ease, opacity 0.3s ease;
+  opacity: 0;
+}
+
+.cursor-follower.visible {
+  opacity: 1;
+}
+
+/* ── Animated background mesh ── */
+@keyframes meshShift {
+  0% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(5%, -5%) scale(1.05); }
+  50% { transform: translate(-3%, 8%) scale(0.95); }
+  75% { transform: translate(8%, -3%) scale(1.02); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+.mesh-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.mesh-bg::before {
+  content: "";
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  top: -10%;
+  left: -10%;
+  background:
+    radial-gradient(ellipse 50% 40% at 15% 20%, hsl(270,65%,45%)/0.08 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 85% 30%, hsl(185,75%,42%)/0.06 0%, transparent 55%),
+    radial-gradient(ellipse 45% 35% at 50% 70%, hsl(200,80%,55%)/0.05 0%, transparent 50%),
+    radial-gradient(ellipse 35% 45% at 70% 10%, hsl(270,65%,45%)/0.04 0%, transparent 50%),
+    radial-gradient(ellipse 50% 30% at 30% 80%, hsl(185,75%,42%)/0.04 0%, transparent 55%);
+  animation: meshShift 35s ease-in-out infinite;
+}
+
+/* ── Floating orbs ── */
+@keyframes orbitA {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(0, 0) rotate(360deg); }
+}
+@keyframes orbitB {
+  0% { transform: translate(0, 0) rotate(360deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+.floating-orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(80px);
+  opacity: 0.08;
+}
+.floating-orb.a {
+  width: 300px;
+  height: 300px;
+  background: hsl(270,65%,45%);
+  top: 10%;
+  left: -5%;
+  animation: orbitA 30s linear infinite;
+}
+.floating-orb.b {
+  width: 250px;
+  height: 250px;
+  background: hsl(185,75%,42%);
+  bottom: 15%;
+  right: -3%;
+  animation: orbitB 25s linear infinite;
+}
+.floating-orb.c {
+  width: 200px;
+  height: 200px;
+  background: hsl(200,80%,55%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbitA 35s linear infinite;
+}
+
+/* ── Button shine ── */
+@keyframes btnShine {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: btnShine 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ── Pulse ring ── */
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 hsl(var(--cursor-color) / 0.4); }
+  70% { box-shadow: 0 0 0 12px hsl(var(--cursor-color) / 0); }
+  100% { box-shadow: 0 0 0 0 hsl(var(--cursor-color) / 0); }
+}
+.pulse-ring {
+  animation: pulseRing 2s ease-out infinite;
+}
+
+/* ── Card border glow ── */
+@keyframes borderGlow {
+  0%, 100% { border-color: hsl(var(--border)); }
+  50% { border-color: hsl(270,65%,45%)/0.4; }
+}
+.card-border-glow {
+  animation: borderGlow 4s ease-in-out infinite;
+}
+
+/* ── Staggered fade-in for lists ── */
+@keyframes staggerFadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stagger-1 { animation: staggerFadeIn 0.4s ease-out forwards; animation-delay: 0.05s; opacity: 0; }
+.stagger-2 { animation: staggerFadeIn 0.4s ease-out forwards; animation-delay: 0.1s; opacity: 0; }
+.stagger-3 { animation: staggerFadeIn 0.4s ease-out forwards; animation-delay: 0.15s; opacity: 0; }
+.stagger-4 { animation: staggerFadeIn 0.4s ease-out forwards; animation-delay: 0.2s; opacity: 0; }
+.stagger-5 { animation: staggerFadeIn 0.4s ease-out forwards; animation-delay: 0.25s; opacity: 0; }
+.stagger-6 { animation: staggerFadeIn 0.4s ease-out forwards; animation-delay: 0.3s; opacity: 0; }
+.stagger-7 { animation: staggerFadeIn 0.4s ease-out forwards; animation-delay: 0.35s; opacity: 0; }
+.stagger-8 { animation: staggerFadeIn 0.4s ease-out forwards; animation-delay: 0.4s; opacity: 0; }
+
+/* ── Number count-up ── */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.count-up {
+  animation: countUp 0.6s ease-out forwards;
+}
+
+/* ── Smooth entrance for page sections ── */
+@keyframes sectionIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.section-in {
+  animation: sectionIn 0.6s ease-out forwards;
+}
+
+/* ── Hover tilt (3D card effect) ── */
+.tilt-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+  perspective: 800px;
+}
+.tilt-card:hover {
+  transform: perspective(800px) rotateX(2deg) rotateY(2deg);
+  box-shadow: 0 12px 40px hsl(270,65%,45%)/0.12;
+}
+
+/* ── Scale bounce on click ── */
+.click-bounce:active {
+  transform: scale(0.96);
+}
+
+/* ── Ripple effect container ── */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Gradient border ── */
+.gradient-border {
+  position: relative;
+  border: none;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, hsl(270,65%,45%), hsl(185,75%,42%), hsl(200,80%,55%));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ── Progress bar animate ── */
+@keyframes fillBar {
+  from { width: 0%; }
+}
+.fill-bar {
+  animation: fillBar 1s ease-out forwards;
+}
+
+/* ── Existing animation classes ── */
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px hsl(270,65%,45%)/0.15;
+}
+
+.hover-glow {
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.hover-glow:hover {
+  box-shadow: 0 0 24px hsl(var(--cursor-color) / 0.18);
+  transform: scale(1.03);
+}
+
+/* ── Shimmer ── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent 0%, hsl(var(--muted)) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ── Pulse glow ── */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px hsl(var(--cursor-color) / 0.2); }
+  50% { box-shadow: 0 0 24px hsl(var(--cursor-color) / 0.4); }
+}
+.pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+/* ── Float ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+.floating { animation: float 3s ease-in-out infinite; }
+
+/* ── Fade in up ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fadeInUp 0.4s ease-out forwards; }
+
+/* ── Slide in right ── */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.slide-in-right { animation: slideInRight 0.3s ease-out forwards; }
+
+/* ── Scale in ── */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.scale-in { animation: scaleIn 0.2s ease-out forwards; }
